@@ -12,9 +12,11 @@ Depends:
 Imports: 
     gtools,
     openxlsx,
-    qs,
+    qs2,
     readr,
     stringi
+Suggests: 
+    qs
 Encoding: UTF-8
 Packaged: 2026-09-02 17:26:51.885689
 Roxygen: list(markdown = TRUE)

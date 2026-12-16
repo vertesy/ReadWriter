@@ -1129,34 +1129,40 @@ write.simple.md.table <- function(
 # ____________________________________________________________________________________________ ----
 ## Reexport files ------------------------------------------------------------------------------
 
-#' @title Convert and save a .qs file to different formats
+#' @title Convert and save a .qs2 (or legacy .qs) file to different formats
 #'
-#' @description Reads in a `.qs` file and resaves it as either a `.tsv`, `.csv`, semicolon-separated
+#' @description Reads in a `.qs2` (or legacy `.qs`) file and resaves it as either a `.tsv`, `.csv`, semicolon-separated
 #' `.csv` (csv2), or Excel file based on the `out_file` argument.
 #'
-#' @param path A character string specifying the path to the `.qs` file. Default: None.
+#' @param path A character string specifying the path to the `.qs2` or `.qs` file.
+#'   Reading `.qs` needs the archived `qs` package to be installed. Default: None.
 #' @param out_file A character string specifying the output file format. One of `"tsv"` (default),
 #'   `"csv"`, `"csv2"` (semicolon-separated), or `"excel"`.
 #'
 #' @return The function does not return a value but writes the file to disk in the specified format.
 #'
-#' @importFrom qs qread
+#' @importFrom qs2 qs_read
 #' @importFrom stringi stri_detect_regex
 #'
 #' @export qs.2.table
 
 qs.2.table <- function(path, out_file = c("tsv", "csv", "csv2", "excel")[1]) {
-  # Ensure that the file exists and is a .qs file
-  stopifnot(file.exists(path), stringi::stri_detect_regex(str = path, pattern = "\\.qs$"))
+  # Ensure that the file exists and is a .qs2 or legacy .qs file
+  stopifnot(file.exists(path), stringi::stri_detect_regex(str = path, pattern = "\\.qs2?$"))
 
   # Ensure out_file is one of the allowed choices
   out_file <- match.arg(out_file, c("tsv", "csv", "csv2", "excel"))
 
-  # Read in the .qs file
-  data <- qs::qread(path)
+  # Read the file: qs2 cannot read the old .qs format, so that still needs `qs`
+  if (endsWith(path, ".qs2")) {
+    data <- qs2::qs_read(path)
+  } else {
+    stopifnot("Reading .qs files needs the archived 'qs' package." = requireNamespace("qs", quietly = TRUE))
+    data <- qs::qread(path)
+  }
 
   # Base name (without extension) shared by all output formats
-  base_filename <- sub("\\.qs$", "", path)
+  base_filename <- sub("\\.qs2?$", "", path)
   # Split into directory + extensionless file name so absolute paths in `path`
   # are preserved (construct.file.path() would otherwise prepend getwd()).
   out_dir <- dirname(base_filename)
